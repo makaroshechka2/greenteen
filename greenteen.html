@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenTeen — Статьи, тесты и ежедневный трекер</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+body { background: #F0F7F4; color: #1E293B; line-height: 1.65; min-height: 100vh; display: flex; flex-direction: column; }
+
+header { background: #1B4332; color: #fff; padding: 14px 22px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+.nav-bar { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brand { font-size: 21px; font-weight: bold; cursor: pointer; }
+.menu { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-link { background: rgba(255,255,255,0.14); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+.nav-link:hover { background: rgba(255,255,255,0.25); }
+.nav-link.active { background: #74C69D; color: #1B4332; }
+.xp-pill { background: #D8F3DC; color: #1B4332; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+
+main { flex: 1; max-width: 1120px; width: 100%; margin: 26px auto; padding: 0 18px; }
+.page { display: none; }
+.page.active { display: block; }
+
+.hero { background: linear-gradient(135deg, #1B4332, #2D6A4F); color: #fff; border-radius: 20px; padding: 36px 26px; margin-bottom: 24px; }
+.hero h1 { font-size: 28px; margin-bottom: 10px; }
+.hero p { font-size: 16px; opacity: 0.92; max-width: 780px; margin-bottom: 20px; }
+
+.btn { background: #74C69D; color: #1B4332; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-block; }
+.btn:hover { background: #95D5B2; }
+.btn-sm { background: #E2E8F0; color: #1E293B; border: none; padding: 7px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+.btn-sm:hover { background: #CBD5E1; }
+.btn-sm.active-mode { background: #2D6A4F; color: #fff; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 24px; }
+.card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
+.card h2, .card h3 { color: #1B4332; margin-bottom: 10px; }
+.tag { display: inline-block; background: #D8F3DC; color: #1B4332; font-size: 12px; font-weight: bold; padding: 3px 10px; border-radius: 6px; margin-bottom: 8px; }
+
+.pocket { background: #fff; border-radius: 16px; border: 1px solid #CBD5E1; margin-bottom: 18px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
+.pocket-head { background: #EBF5EF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 12px; }
+.pocket-head:hover { background: #DCF0E4; }
+.pocket-title { font-size: 17px; font-weight: bold; color: #1B4332; }
+.pocket-status { font-size: 12px; font-weight: bold; padding: 5px 11px; border-radius: 12px; background: #fff; color: #475569; white-space: nowrap; }
+.pocket-status.passed { background: #2D6A4F; color: #fff; }
+.pocket-body { display: none; padding: 22px; border-top: 1px solid #CBD5E1; }
+.pocket.open .pocket-body { display: block; }
+.article-prose p { margin-bottom: 12px; color: #334155; }
+
+.mini-widget { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #2D6A4F; border-radius: 12px; padding: 14px 16px; margin: 16px 0; }
+.mini-widget-title { font-weight: bold; color: #1B4332; margin-bottom: 8px; font-size: 14px; }
+.mini-out { margin-top: 10px; font-size: 14px; color: #0F172A; background: #fff; padding: 10px 12px; border-radius: 8px; border: 1px solid #E2E8F0; }
+
+.quiz-box { margin-top: 20px; padding-top: 18px; border-top: 2px dashed #CBD5E1; }
+.quiz-box h4 { color: #1B4332; font-size: 16px; margin-bottom: 12px; }
+.q-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 13px; margin-bottom: 14px; }
+.q-text { font-weight: bold; margin-bottom: 8px; color: #0F172A; }
+.opt-item { display: block; margin: 5px 0; cursor: pointer; font-size: 14px; }
+.opt-item input { margin-right: 7px; }
+.q-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; display: none; font-size: 14px; }
+.q-result.ok { display: block; background: #D8F3DC; color: #1B4332; border: 1px solid #52B788; }
+.q-result.err { display: block; background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+
+.top-bar-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.t-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid #CBD5E1; background: #F8FAFC; margin-bottom: 10px; }
+.t-row.done { background: #D8F3DC; border-color: #74C69D; }
+.t-row.done .t-label { text-decoration: line-through; color: #1B4332; }
+.t-left { display: flex; align-items: center; gap: 12px; cursor: pointer; flex: 1; }
+.t-left.auto-only { cursor: default; }
+.pill-btn { background: #FEF3C7; color: #92400E; border: none; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
+label { display: block; font-weight: bold; margin: 10px 0 5px; color: #1B4332; }
+select, input[type="number"] { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 15px; }
+.calc-box { background: #D8F3DC; padding: 14px; border-radius: 10px; margin-top: 12px; border-left: 4px solid #1B4332; }
+
+footer { background: #1B4332; color: #fff; text-align: center; padding: 18px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+<div class="nav-bar">
+<div class="brand" onclick="goPage('home')">🌱 GreenTeen</div>
+<div class="menu">
+<button class="nav-link active" id="nav-home" onclick="goPage('home')">Главная</button>
+<button class="nav-link" id="nav-articles" onclick="goPage('articles')">Статьи и тесты (3/день)</button>
+<button class="nav-link" id="nav-tools" onclick="goPage('tools')">Калькулятор и роли</button>
+<button class="nav-link" id="nav-tracker" onclick="goPage('tracker')">Трекер дня</button>
+</div>
+<div class="xp-pill" id="xpBadge">⚡ Сегодня: 0 XP</div>
+</div>
+</header>
+
+<main>
+<section class="page active" id="page-home">
+<div class="hero">
+<h1>Садоводство, экология и ландшафтная архитектура</h1>
+<p>Тексты 20 развёрнутых статей хранятся в отдельном файле <b>articles.js</b> и подключаются напрямую без локального сервера. Каждый день доступны 3 статьи (~2 минуты чтения каждая), тест на 3 вопроса в каждой статье, ежедневный сброс опыта и автогалочка за тест в трекере.</p>
+<button class="btn" onclick="goPage('articles')">Открыть статьи сегодняшнего дня →</button>
+<button class="btn" style="background:#fff; margin-left:8px;" onclick="goPage('tracker')">Открыть трекер дня</button>
+</div>
+
+<div class="grid-3">
+<div class="card">
+<div class="tag">Два файла без сервера</div>
+<h3>Подключение articles.js</h3>
+<p>Сайт работает прямо при открытии <code>index.html</code> в браузере, если рядом лежит файл <code>articles.js</code>.</p>
+</div>
+<div class="card">
+<div class="tag">3 статьи в день</div>
+<h3>Вдумчивое чтение (~2 мин)</h3>
+<p>Каждая статья разбита на смысловые абзацы с примерами из Канады, России, ботаники, почвоведения и практики.</p>
+</div>
+<div class="card">
+<div class="tag">Ежедневный цикл</div>
+<h3>Сброс опыта и автотест</h3>
+<p>Опыт обнуляется каждый день, а задание на тест отмечается автоматически только после верного прохождения теста из 3 вопросов.</p>
+</div>
+</div>
+</section>
+
+<section class="page" id="page-articles">
+<div class="card" style="margin-bottom: 20px;">
+<div class="top-bar-flex">
+<div>
+<h2 id="articlesDayHeading">Статьи сегодняшнего дня (3 из 20)</h2>
+<p id="articlesDaySub" style="color:#64748B; font-size:14px;"></p>
+</div>
+<button class="btn-sm" onclick="nextDay()">⏭ Следующий день (новые 3 статьи и сброс XP)</button>
+</div>
+</div>
+<div id="todayArticlesList"></div>
+</section>
+
+<section class="page" id="page-tools">
+<div class="grid-2">
+<div class="card">
+<div class="tag">Практика</div>
+<h3>Калькулятор микрозелени</h3>
+<label for="cropSel">Культура:</label>
+<select id="cropSel" onchange="calcCrop()">
+<option value="peas">Горох усатый (7–9 дней)</option>
+<option value="radish">Редис Санго (5–7 дней)</option>
+<option value="sunflower">Подсолнечник (8–10 дней)</option>
+<option value="broccoli">Брокколи (6–7 дней)</option>
+</select>
+<label for="areaVal">Площадь лотка (см²):</label>
+<input type="number" id="areaVal" value="200" min="50" max="5000" oninput="calcCrop()">
+<div class="calc-box" id="calcOut"></div>
+</div>
+
+<div class="card">
+<div class="tag">Профориентация</div>
+<h3>Направления в ландшафте</h3>
+<button class="btn-sm" style="width:100%; text-align:left; margin-bottom:8px; padding:10px;" onclick="pickRole('arch')">📐 Ландшафтный архитектор (ревитализация и парки)</button>
+<button class="btn-sm" style="width:100%; text-align:left; margin-bottom:8px; padding:10px;" onclick="pickRole('farm')">🌿 Сити-фермер / агроинженер (гидропоника и зелень)</button>
+<button class="btn-sm" style="width:100%; text-align:left; margin-bottom:8px; padding:10px;" onclick="pickRole('dendro')">🌲 Дендролог и почвовед (древесные породы и почвы)</button>
+<div id="roleInfo" style="margin-top:10px; padding:12px; background:#F8FAFC; border-radius:10px; border:1px solid #CBD5E1; font-size:14px;">
+Нажми на направление выше, чтобы прочитать краткую справку.
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="page-tracker">
+<div class="card">
+<div class="top-bar-flex">
+<div>
+<h2 id="trackerTitle">Трекер дня</h2>
+<p id="trackerMeta" style="color:#64748B; font-size:14px;"></p>
+</div>
+<button class="btn-sm" onclick="nextDay()">⏭ Следующий день (сбросить XP и обновить задания)</button>
+</div>
+<div id="trackerRows"></div>
+</div>
+</section>
+</main>
+
+<footer>
+GreenTeen — Итоговый проект за 9 класс (два файла: index.html и articles.js)
+</footer>
+
+<script src="./articles.js"></script>
+<script>
+var ARTICLES = Array.isArray(window.ARTICLES) ? window.ARTICLES : [];
+var dayShift = 0;
+
+function goPage(p) {
+var allP = document.querySelectorAll('.page');
+for (var i = 0; i < allP.length; i++) allP[i].classList.remove('active');
+document.getElementById('page-' + p).classList.add('active');
+
+var allN = document.querySelectorAll('.nav-link');
+for (var j = 0; j < allN.length; j++) allN[j].classList.remove('active');
+var curN = document.getElementById('nav-' + p);
+if (curN) curN.classList.add('active');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getDayKey() {
+var d = new Date();
+d.setDate(d.getDate() + dayShift);
+var y = d.getFullYear();
+var m = String(d.getMonth() + 1).padStart(2, '0');
+var day = String(d.getDate()).padStart(2, '0');
+return y + "-" + m + "-" + day;
+}
+
+function getDayLabel() {
+var d = new Date();
+d.setDate(d.getDate() + dayShift);
+return d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function getDayNumericSeed() {
+var parts = getDayKey().split('-');
+return parseInt(parts[0], 10) * 372 + parseInt(parts[1], 10) * 31 + parseInt(parts[2], 10);
+}
+
+function nextDay() {
+dayShift++;
+renderAll();
+}
+
+function getTodayArticles() {
+if (!ARTICLES.length) return [];
+var seed = getDayNumericSeed();
+var start = (seed * 3) % ARTICLES.length;
+var res = [];
+for (var i = 0; i < 3; i++) {
+res.push(ARTICLES[(start + i) % ARTICLES.length]);
+}
+return res;
+}
+
+function getDayState() {
+var key = "greenteen_v4_" + getDayKey();
+var raw = localStorage.getItem(key);
+if (raw) return JSON.parse(raw);
+
+var seed = getDayNumericSeed();
+var fresh = {
+xp: 0,
+testPassedToday: false,
+passedArticleIds: [],
+manualDone: [false, false],
+dailyTasks: [
+{ text: "Пройти тест (3 вопроса) по любой из 3 статей дня — галочка ставится автоматически", xp: 50, isAutoTest: true },
+{ text: "Прочитать статью (~2 мин) и проверить интерактивный блок внутри текста", xp: 20, isAutoTest: false, mIdx: 0 },
+{ text: "Сделать короткую заметку или расчёт по теме садоводства", xp: 30, isAutoTest: false, mIdx: 1 }
+]
+};
+if (seed % 2 === 1) {
+fresh.dailyTasks[2].text = "Проверить состояние комнатного растения или рассчитать микрозелень в калькуляторе";
+}
+localStorage.setItem(key, JSON.stringify(fresh));
+return fresh;
+}
+
+function saveDayState(st) {
+localStorage.setItem("greenteen_v4_" + getDayKey(), JSON.stringify(st));
+}
+
+function recalcAndSaveXP(st) {
+var total = 0;
+if (st.testPassedToday) total += st.dailyTasks[0].xp;
+if (st.manualDone[0]) total += st.dailyTasks[1].xp;
+if (st.manualDone[1]) total += st.dailyTasks[2].xp;
+st.xp = total;
+saveDayState(st);
+}
+
+function renderWidgetHtml(art) {
+var w = art.widget;
+if (w.type === "toggle") {
+return '<div class="mini-widget"><div class="mini-widget-title">Интерактив: ' + w.label + '</div>' +
+'<button class="btn-sm" onclick="toggleAns(\'w-' + art.id + '\')">Показать / скрыть пояснение</button>' +
+'<div class="mini-out" id="w-' + art.id + '" style="display:none;">' + w.a + '</div></div>';
+}
+if (w.type === "tabs") {
+var btns = '';
+for (var i = 0; i < w.tabs.length; i++) {
+btns += '<button class="btn-sm ' + (i === 0 ? 'active-mode' : '') + '" id="wt-' + art.id + '-' + i + '" onclick="pickTab(\'' + art.id + '\',' + i + ')">' + w.tabs[i].name + '</button> ';
+}
+return '<div class="mini-widget"><div class="mini-widget-title">Интерактив: переключатель разделов</div>' +
+'<div>' + btns + '</div><div class="mini-out" id="w-' + art.id + '">' + w.tabs[0].txt + '</div></div>';
+}
+if (w.type === "sim") {
+return '<div class="mini-widget"><div class="mini-widget-title">Интерактив: ' + w.label + '</div>' +
+'<button class="btn-sm active-mode" id="ws-' + art.id + '-0" onclick="pickSim(\'' + art.id + '\',0)">' + w.choices[0] + '</button> ' +
+'<button class="btn-sm" id="ws-' + art.id + '-1" onclick="pickSim(\'' + art.id + '\',1)">' + w.choices[1] + '</button>' +
+'<div class="mini-out" id="w-' + art.id + '">' + w.out[0] + '</div></div>';
+}
+var chHtml = '<div class="mini-widget"><div class="mini-widget-title">Интерактив: чек-лист по материалу</div>';
+for (var c = 0; c < w.items.length; c++) {
+chHtml += '<label class="opt-item"><input type="checkbox"> ' + w.items[c] + '</label>';
+}
+chHtml += '</div>';
+return chHtml;
+}
+
+function toggleAns(id) {
+var el = document.getElementById(id);
+el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+
+function pickTab(artId, idx) {
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+document.getElementById('w-' + artId).innerText = art.widget.tabs[idx].txt;
+for (var i = 0; i < art.widget.tabs.length; i++) {
+var b = document.getElementById('wt-' + artId + '-' + i);
+if (i === idx) b.classList.add('active-mode');
+else b.classList.remove('active-mode');
+}
+}
+
+function pickSim(artId, idx) {
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+document.getElementById('w-' + artId).innerText = art.widget.out[idx];
+document.getElementById('ws-' + artId + '-0').classList.toggle('active-mode', idx === 0);
+document.getElementById('ws-' + artId + '-1').classList.toggle('active-mode', idx === 1);
+}
+
+function renderArticlesPage() {
+var box = document.getElementById('todayArticlesList');
+if (!ARTICLES.length) {
+box.innerHTML = '<div class="card">Не найден файл <b>articles.js</b> рядом с <b>index.html</b>. Проверьте, что оба файла лежат в одной папке.</div>';
+return;
+}
+
+var st = getDayState();
+var todayList = getTodayArticles();
+document.getElementById('articlesDayHeading').innerText = "Статьи на " + getDayLabel() + " (3 из " + ARTICLES.length + ")";
+document.getElementById('articlesDaySub').innerText = "Сегодня открыты 3 статьи (~2 минуты чтения каждая). Завтра откроется следующая тройка.";
+
+box.innerHTML = '';
+
+for (var i = 0; i < todayList.length; i++) {
+var art = todayList[i];
+var isPassed = st.passedArticleIds.indexOf(art.id) !== -1;
+
+var prose = '<div class="article-prose">';
+for (var p = 0; p < art.paragraphs.length; p++) {
+prose += '<p>' + art.paragraphs[p] + '</p>';
+}
+prose += '</div>';
+
+var qHtml = '<div class="quiz-box"><h4>Тест по статье (3 вопроса)</h4><form id="qf-' + art.id + '">';
+for (var qi = 0; qi < art.q.length; qi++) {
+var item = art.q[qi];
+qHtml += '<div class="q-card"><div class="q-text">' + (qi + 1) + '. ' + item.text + '</div>';
+for (var oi = 0; oi < item.opts.length; oi++) {
+qHtml += '<label class="opt-item"><input type="radio" name="' + art.id + '_q' + qi + '" value="' + oi + '"> ' + item.opts[oi] + '</label>';
+}
+qHtml += '</div>';
+}
+qHtml += '<button type="button" class="btn" onclick="submitTest(\'' + art.id + '\')">Проверить тест</button>';
+qHtml += '<div class="q-result" id="qr-' + art.id + '"></div></form></div>';
+
+var pocket = document.createElement('div');
+pocket.className = 'pocket' + (i === 0 ? ' open' : '');
+pocket.innerHTML =
+'<div class="pocket-head" onclick="this.parentElement.classList.toggle(\'open\')">' +
+'<div><span class="tag">' + art.cat + ' • ~2 мин чтения</span><div class="pocket-title">' + art.title + '</div></div>' +
+'<span class="pocket-status ' + (isPassed ? 'passed' : '') + '">' + (isPassed ? '✓ Тест пройден' : 'Открыть кармашек') + '</span>' +
+'</div>' +
+'<div class="pocket-body">' + prose + renderWidgetHtml(art) + qHtml + '</div>';
+
+box.appendChild(pocket);
+}
+}
+
+function submitTest(artId) {
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+var resEl = document.getElementById('qr-' + artId);
+resEl.className = 'q-result';
+
+var answeredAll = true;
+var correctCount = 0;
+var lines = [];
+
+for (var i = 0; i < art.q.length; i++) {
+var radios = document.getElementsByName(artId + '_q' + i);
+var picked = -1;
+for (var r = 0; r < radios.length; r++) {
+if (radios[r].checked) picked = parseInt(radios[r].value, 10);
+}
+if (picked === -1) {
+answeredAll = false;
+} else if (picked === art.q[i].ans) {
+correctCount++;
+lines.push("Вопрос " + (i + 1) + ": правильно.");
+} else {
+lines.push("Вопрос " + (i + 1) + ": неправильно (верный ответ: «" + art.q[i].opts[art.q[i].ans] + "»).");
+}
+}
+
+if (!answeredAll) {
+resEl.classList.add('err');
+resEl.innerHTML = "<b>Ответь на все 3 вопроса</b>, чтобы проверить тест.";
+return;
+}
+
+if (correctCount === art.q.length) {
+var st = getDayState();
+st.testPassedToday = true;
+if (st.passedArticleIds.indexOf(artId) === -1) st.passedArticleIds.push(artId);
+recalcAndSaveXP(st);
+
+resEl.classList.add('ok');
+resEl.innerHTML = "<b>Отлично! Все 3 из 3 ответов верные.</b> Галочка за тест в трекере дня поставлена автоматически.<br><div style='margin-top:6px;'>" + lines.join("<br>") + "</div>";
+renderAll();
+} else {
+resEl.classList.add('err');
+resEl.innerHTML = "<b>Правильных ответов: " + correctCount + " из " + art.q.length + ".</b> Исправь ошибки и проверь снова.<br><div style='margin-top:6px;'>" + lines.join("<br>") + "</div>";
+}
+}
+
+function renderTrackerPage() {
+var st = getDayState();
+document.getElementById('trackerTitle').innerText = "Трекер на " + getDayLabel();
+document.getElementById('trackerMeta').innerText = "Дата: " + getDayKey() + " • Каждый день опыт сбрасывается и начинается заново.";
+
+var list = document.getElementById('trackerRows');
+list.innerHTML = '';
+
+for (var i = 0; i < st.dailyTasks.length; i++) {
+var t = st.dailyTasks[i];
+var isDone = t.isAutoTest ? st.testPassedToday : st.manualDone[t.mIdx];
+
+var row = document.createElement('div');
+row.className = 't-row' + (isDone ? ' done' : '');
+
+var left = document.createElement('div');
+left.className = 't-left' + (t.isAutoTest ? ' auto-only' : '');
+left.innerHTML = '<span style="font-size:20px;">' + (isDone ? '☑' : '☐') + '</span><span class="t-label">' + t.text + '</span>';
+
+if (!t.isAutoTest) {
+(function(mIndex) {
+left.onclick = function() {
+var cur = getDayState();
+cur.manualDone[mIndex] = !cur.manualDone[mIndex];
+recalcAndSaveXP(cur);
+renderAll();
+};
+})(t.mIdx);
+}
+
+row.appendChild(left);
+
+if (t.isAutoTest && !isDone) {
+var btn = document.createElement('button');
+btn.className = 'pill-btn';
+btn.innerText = 'К тестам →';
+btn.onclick = function() { goPage('articles'); };
+row.appendChild(btn);
+}
+
+var xpEl = document.createElement('b');
+xpEl.innerText = '+' + t.xp + ' XP';
+row.appendChild(xpEl);
+
+list.appendChild(row);
+}
+
+document.getElementById('xpBadge').innerText = "⚡ Сегодня: " + st.xp + " XP";
+}
+
+var CROP_INFO = {
+peas: { n: "Горох усатый", g: 18, w: 40, d: "7–9 дней", k: 2.2 },
+radish: { n: "Редис Санго", g: 4, w: 25, d: "5–7 дней", k: 4.5 },
+sunflower: { n: "Подсолнечник", g: 14, w: 35, d: "8–10 дней", k: 2.5 },
+broccoli: { n: "Брокколи", g: 3.5, w: 25, d: "6–7 дней", k: 5.0 }
+};
+
+function calcCrop() {
+var k = document.getElementById('cropSel').value;
+var area = Number(document.getElementById('areaVal').value) || 200;
+var info = CROP_INFO[k];
+var seeds = ((area / 100) * info.g).toFixed(1);
+var water = Math.round((area / 100) * info.w);
+var harvest = Math.round(seeds * info.k);
+document.getElementById('calcOut').innerHTML =
+"<p><b>Культура:</b> " + info.n + "</p>" +
+"<p><b>Семян:</b> " + seeds + " г</p>" +
+"<p><b>Воды в день:</b> ~" + water + " мл</p>" +
+"<p><b>Срок:</b> " + info.d + "</p>" +
+"<p><b>Примерный урожай:</b> ~" + harvest + " г</p>";
+}
+
+function pickRole(r) {
+var el = document.getElementById('roleInfo');
+if (r === 'arch') el.innerHTML = "<b>Ландшафтный архитектор:</b> проектирует пространства, парки и ревитализацию заброшенных зон.";
+else if (r === 'farm') el.innerHTML = "<b>Сити-фермер / агроинженер:</b> работает с микрозеленью, гидропоникой и условиями роста.";
+else el.innerHTML = "<b>Дендролог и почвовед:</b> подбирает древесные породы и оценивает состояние почв и экосистем.";
+}
+
+function renderAll() {
+var st = getDayState();
+recalcAndSaveXP(st);
+renderArticlesPage();
+renderTrackerPage();
+calcCrop();
+}
+
+renderAll();
+</script>
+</body>
+</html>
